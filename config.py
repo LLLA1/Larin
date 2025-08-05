@@ -14,11 +14,29 @@ Muntazer = getenv("muntazer", "CHANNEL_ASHTRAK")
 CHANNEL_ASHTRAK = getenv("CHANNEL_ASHTRAK", "eei_5o")
 
 # Get your token from @BotFather on Telegram.
-BOT_TOKEN = getenv("BOT_TOKEN")
-BOT_NAME = getenv("BOT_NAME","لارين")
-GPT_NAME = getenv("GPT_NAME","")
+BOT_TOKEN = getenv("BOT_TOKEN", "8024375688:AAHYvfceRF22ZVMxlvqkdtfmR4rkWTyQDLo")
+BOT_NAME = getenv("BOT_NAME","سدين")
+GPT_NAME = getenv("GPT_NAME","سدون")
 # Get your mongo url from cloud.mongodb.com
 MONGO_DB_URI = getenv("MONGO_DB_URI")
+
+# PostgreSQL Database Configuration
+POSTGRES_HOST = getenv("POSTGRES_HOST", "localhost")
+POSTGRES_PORT = int(getenv("POSTGRES_PORT", 5432))
+POSTGRES_DB = getenv("POSTGRES_DB", "zemusic_bot")
+POSTGRES_USER = getenv("POSTGRES_USER", "postgres")
+POSTGRES_PASSWORD = getenv("POSTGRES_PASSWORD", "")
+# Build PostgreSQL URI if not provided directly
+if getenv("POSTGRES_URI"):
+    POSTGRES_URI = getenv("POSTGRES_URI")
+else:
+    if POSTGRES_PASSWORD:
+        POSTGRES_URI = f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
+    else:
+        POSTGRES_URI = f"postgresql://{POSTGRES_USER}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
+
+# Database Type Selection (mongodb or postgresql)
+DATABASE_TYPE = getenv("DATABASE_TYPE", "mongodb").lower()
 
 DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 480))
 
@@ -26,7 +44,7 @@ DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 480))
 LOGGER_ID = int(getenv("LOGGER_ID","-1002034990746"))
 
 # Get this value from @FallenxBot on Telegram by /id
-OWNER_ID = int(getenv("OWNER_ID", 7540129630))
+OWNER_ID = int(getenv("OWNER_ID", 985612253))
 
 ## Fill these variables if you re deploying on heroku.
 # Your heroku app name
@@ -44,11 +62,145 @@ GIT_TOKEN = getenv(
     "GIT_TOKEN", None
 )  # Fill this variable if your upstream repository is private
 
+# ============================================
+# YouTube Data API Keys (متعددة للتدوير)
+# ============================================
+YT_API_KEYS_ENV = getenv("YT_API_KEYS", "[]")
+try:
+    import json
+    YT_API_KEYS = json.loads(YT_API_KEYS_ENV) if YT_API_KEYS_ENV != "[]" else []
+except:
+    YT_API_KEYS = []
+
+# مفاتيح افتراضية (تحديث مطلوب)
+if not YT_API_KEYS:
+    YT_API_KEYS = [
+        "AIzaSyA3x5N5DNYzd5j7L7JMn9XsUYil32Ak77U", "AIzaSyDw09GqGziUHXZ3FjugOypSXD7tedWzIzQ"
+        # أضف مفاتيحك هنا
+    ]
+
+# ============================================
+# خوادم Invidious الأفضل (محدثة 2025)
+# ============================================
+INVIDIOUS_SERVERS_ENV = getenv("INVIDIOUS_SERVERS", "[]")
+try:
+    import json
+    INVIDIOUS_SERVERS = json.loads(INVIDIOUS_SERVERS_ENV) if INVIDIOUS_SERVERS_ENV != "[]" else []
+except:
+    INVIDIOUS_SERVERS = []
+
+# خوادم افتراضية محدثة (مجربة ديسمبر 2024 - يناير 2025)
+if not INVIDIOUS_SERVERS:
+    INVIDIOUS_SERVERS = [
+        "https://inv.nadeko.net",           # 🥇 الأفضل - 99.666% uptime
+        "https://invidious.nerdvpn.de",     # 🥈 ممتاز - 100% uptime  
+        "https://yewtu.be",                 # 🥉 جيد - 89.625% uptime
+        "https://invidious.f5.si",          # ⚡ سريع - Cloudflare
+        "https://invidious.materialio.us",  # 🌟 موثوق
+        "https://invidious.reallyaweso.me", # 🚀 سريع
+        "https://iteroni.com",              # ⚡ جيد
+        "https://iv.catgirl.cloud",         # 😸 ممتاز
+        "https://youtube.alt.tyil.nl",      # 🇳🇱 هولندا
+    ]
+
+# ============================================
+# إعدادات ملفات الكوكيز المتعددة
+# ============================================
+COOKIES_FILES_ENV = getenv("COOKIES_FILES", "[]")
+try:
+    import json
+    COOKIES_FILES = json.loads(COOKIES_FILES_ENV) if COOKIES_FILES_ENV != "[]" else []
+except:
+    COOKIES_FILES = []
+
+# مسارات افتراضية لملفات الكوكيز
+if not COOKIES_FILES:
+    import os
+    cookies_dir = "cookies"
+    if os.path.exists(cookies_dir):
+        COOKIES_FILES = [
+            f"{cookies_dir}/cookies1.txt",
+            f"{cookies_dir}/cookies2.txt", 
+            f"{cookies_dir}/cookies3.txt",
+            f"{cookies_dir}/cookies4.txt",
+            f"{cookies_dir}/cookies5.txt"
+        ]
+        # فلترة الملفات الموجودة فقط
+        COOKIES_FILES = [f for f in COOKIES_FILES if os.path.exists(f)]
+    else:
+        # ملف واحد افتراضي للتوافق
+        COOKIES_FILES = ["cookies.txt"] if os.path.exists("cookies.txt") else []
+
+# ============================================
+# إعدادات الكوكيز (التوافق مع الكود القديم)
+# ============================================
+COOKIE_METHOD = "browser"
+COOKIE_FILE = COOKIES_FILES[0] if COOKIES_FILES else "cookies.txt"
+
+# ============================================
+# إعدادات نظام التحميل المتقدم والتخزين المؤقت
+# ============================================
+MAX_CONCURRENT_DOWNLOADS = int(getenv("MAX_CONCURRENT_DOWNLOADS", 50))  # زيادة للآلاف من المستخدمين
+CACHE_EXPIRATION_HOURS = int(getenv("CACHE_EXPIRATION_HOURS", 168))  # أسبوع كامل
+MAX_AUDIO_SIZE_MB = int(getenv("MAX_AUDIO_SIZE_MB", 0))  # 0 = بدون حدود
+ENABLE_AUDIO_OPTIMIZATION = bool(getenv("ENABLE_AUDIO_OPTIMIZATION", True))
+DOWNLOADS_DIR = getenv("DOWNLOADS_DIR", "downloads")
+ENABLE_SEARCH_CACHE = bool(getenv("ENABLE_SEARCH_CACHE", True))
+CACHE_MAX_SIZE = int(getenv("CACHE_MAX_SIZE", 10000))  # زيادة للآلاف من المستخدمين
+AUDIO_QUALITY = getenv("AUDIO_QUALITY", "320")  # أعلى جودة افتراضية
+ENABLE_DOWNLOAD_STATS = bool(getenv("ENABLE_DOWNLOAD_STATS", True))
+CLEANUP_INTERVAL_HOURS = int(getenv("CLEANUP_INTERVAL_HOURS", 24))  # تنظيف يومي
+
+# إعدادات yt-dlp المتقدمة
+YT_DLP_RETRIES = int(getenv("YT_DLP_RETRIES", 30))
+YT_DLP_FRAGMENT_RETRIES = int(getenv("YT_DLP_FRAGMENT_RETRIES", 30))
+YT_DLP_SOCKET_TIMEOUT = int(getenv("YT_DLP_SOCKET_TIMEOUT", 60))
+YT_DLP_THROTTLED_RATE_LIMIT = int(getenv("YT_DLP_THROTTLED_RATE_LIMIT", 5000000))
+YT_DLP_RATE_LIMIT = int(getenv("YT_DLP_RATE_LIMIT", 6000000))
+YT_DLP_BUFFER_SIZE = int(getenv("YT_DLP_BUFFER_SIZE", 32768))  # 4096 * 8
+YT_DLP_HTTP_CHUNK_SIZE = int(getenv("YT_DLP_HTTP_CHUNK_SIZE", 10485760))
+
+# إعدادات FFmpeg للتحسين
+FFMPEG_AUDIO_CODEC = getenv("FFMPEG_AUDIO_CODEC", "mp3")
+FFMPEG_AUDIO_BITRATE = getenv("FFMPEG_AUDIO_BITRATE", "320k")  # متطابق مع AUDIO_QUALITY
+FFMPEG_AUDIO_CHANNELS = int(getenv("FFMPEG_AUDIO_CHANNELS", 2))
+FFMPEG_SAMPLE_RATE = int(getenv("FFMPEG_SAMPLE_RATE", 44100))
+
+# ============================================
+# إعدادات النظام الذكي الجديد
+# ============================================
+
+# قناة التخزين الذكي (للتخزين في قناة تيليجرام)
+CACHE_CHANNEL_USERNAME = getenv("CACHE_CHANNEL_USERNAME", "BootLoL")
+
+# تحويل يوزر القناة إلى الشكل المناسب
+CACHE_CHANNEL_ID = None
+if CACHE_CHANNEL_USERNAME:
+    # إذا كان ID رقمي، نحوله للصيغة الصحيحة
+    if CACHE_CHANNEL_USERNAME.isdigit() or (CACHE_CHANNEL_USERNAME.startswith('-') and CACHE_CHANNEL_USERNAME[1:].isdigit()):
+        try:
+            channel_id = int(CACHE_CHANNEL_USERNAME)
+            if not str(channel_id).startswith('-100') and channel_id > 0:
+                CACHE_CHANNEL_ID = f"-100{channel_id}"
+            else:
+                CACHE_CHANNEL_ID = str(channel_id)
+        except ValueError:
+            CACHE_CHANNEL_ID = None
+    # إذا كان يوزر، نتركه كما هو
+    elif CACHE_CHANNEL_USERNAME.startswith('@') or not CACHE_CHANNEL_USERNAME.startswith('-'):
+        # إزالة @ إن وجدت
+        username = CACHE_CHANNEL_USERNAME.replace('@', '')
+        CACHE_CHANNEL_ID = f"@{username}"
+    else:
+        # صيغة ID مباشرة
+        CACHE_CHANNEL_ID = CACHE_CHANNEL_USERNAME
+
+# ============================================
 CHANNEL_NAME = getenv("CHANNEL_NAME", "السورس")
 CHANNEL_LINK = getenv("CHANNEL_LINK", "K55DD")
 STORE_NAME = getenv("STORE_NAME", "المتجر")
 STORE_LINK = getenv("STORE_LINK", "YMMYN")
-SUPPORT_CHAT = getenv("SUPPORT_CHAT", "K55DD")
+SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/K55DD")
 
 # Set this to True if you want the assistant to automatically leave chats after an interval
 AUTO_LEAVING_ASSISTANT = bool(getenv("AUTO_LEAVING_ASSISTANT", True))
